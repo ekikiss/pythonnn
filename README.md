@@ -127,3 +127,36 @@ PYTHONPATH=src python3 -m unittest discover tests -v
 ## 9. Автор
 
 Selyanina Ekaterina, вариант 13 (Closure_3)
+
+## 10. Логирование
+
+В проекте используется модуль logging (файл src/recipescli/logger.py, функция setup_logging).
+Логи пишутся одновременно в консоль и в файл data/app.log (режим дозаписи a).
+
+Уровни:
+- DEBUG — подробные шаги конвейера, аргументы, вызовы декораторов (видны только с -v)
+- INFO — запуск, загрузка файла, сохранение, завершение
+- WARNING — пустой файл, отсутствие фильтров
+- ERROR — ошибки чтения/записи/формата
+
+Флаг --verbose (-v) включает уровень DEBUG в консоли; без него в консоли видны только INFO, WARNING, ERROR. В файл data/app.log пишется всё независимо от -v.
+
+## 11. Отладка
+
+Багнутый скрипт для отладки: examples/buggy_recipes.py
+Исправленный: examples/buggy_recipes_fixed.py
+Отчёт об отладке (таблица по 7 багам): REPORT.md
+
+Как запустить отладчик:
+- В PyCharm: поставить точку останова (клик слева от номера строки), запустить Shift+F9 (Debug), шагать F8 (Step Over) / F7 (Step Into), смотреть переменные в окне Variables.
+- Через pdb: python3 -m pdb examples/buggy_recipes.py, команды b <строка>, n, s, p <переменная>, c, q.
+
+## 12. Профилирование
+
+Профилирование через cProfile:
+python3 examples/profile_run.py | tee examples/profile_cprofile.txt
+
+Профилирование через timeit:
+python3 examples/profile_timeit.py | tee examples/profile_timeit.txt
+
+Результаты и рекомендации по оптимизации — в REPORT.md (раздел «Этап 3»).
