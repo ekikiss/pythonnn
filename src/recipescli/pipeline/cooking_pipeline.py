@@ -1,4 +1,11 @@
+"""Класс-конвейер ЛР 8 с логированием шагов."""
+import logging
+
+logger = logging.getLogger("recipescli")
+
 class CookingPipeline:
+    """Класс-конвейер для последовательной обработки ингредиентов."""
+
     def __init__(self, operations):
         self._operations = list(operations)
 
@@ -7,11 +14,11 @@ class CookingPipeline:
         for operation in self._operations:
             current = operation(current)
             op_name = getattr(operation, "name", getattr(operation, "__name__", str(operation)))
-            print(f"[STEP] {op_name} -> {current}")
+            logger.debug(f"[STEP] {op_name} -> {current}")
         return current
 
-    def __len__(self):  # колво опер
+    def __len__(self):
         return len(self._operations)
 
-    def __iter__(self):  # делает обьект доступным для перебора в цикле
+    def __iter__(self):
         return iter(self._operations)

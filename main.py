@@ -3,19 +3,11 @@
 import argparse
 import json
 import sys
-from datetime import datetime
 from pathlib import Path
+from recipescli import setup_logging
 from recipescli.factories import create_slicer, create_marinator, create_heater
 from recipescli.analyzers import Recipe
 from recipescli.pipeline import CookingPipeline
-
-def write_log(message: str, level: str = "INFO") -> None:
-    """Пишет строку в data/app.log с временной меткой."""
-    log_path = Path("data/app.log")
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    with log_path.open("a", encoding="utf-8") as f:
-        f.write(f"[{ts}] [{level}] {message}\n")
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
@@ -30,66 +22,52 @@ def parse_args(argv=None):
     parser.add_argument("--thickness", type=float, default=None, help="Толщина нарезки (мм)")
     parser.add_argument("--sauce", type=str, default=None, help="Соус для маринования")
     parser.add_argument("--temperature", type=int, default=None, help="Температура нагрева (°C)")
-    parser.add_argument("-v", "--verbose", action="store_true", help="Подробный вывод")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Подробный вывод (DEBUG)")
     return parser.parse_args(argv)
 
-def load_data(path: Path):
+def load_data(path: Path, logger):
     if not path.exists():
-        msg = f"Файл не найден: {path}"
-        print(f"Ошибка: {msg}", file=sys.stderr)
-        write_log(msg, "ERROR")
+        logger.error(f"Файл не найден: {path}")
         return None, 1
     if path.is_dir():
-        msg = f"Путь указывает на папку, а не на файл: {path}"
-        print(f"Ошибка: {msg}", file=sys.stderr)
-        write_log(msg, "ERROR")
+        logger.error(f"Путь указывает на папку: {path}")
         return None, 1
     try:
         text = path.read_text(encoding="utf-8").strip()
     except PermissionError:
-        msg = f"Нет прав на чтение: {path}"
-        print(f"Ошибка: {msg}", file=sys.stderr)
-        write_log(msg, "ERROR")
+        logger.error(f"Нет прав на чтение: {path}")
         return None, 1
     if not text:
-        msg = f"Файл пустой: {path}"
-        print(f"Предупреждение: {msg}", file=sys.stderr)
-        write_log(msg, "WARNING")
+        logger.warning(f"Файл пустой: {path}")
         return [], 0
     if path.suffix.lower() == ".json":
         try:
             data = json.loads(text)
             if not isinstance(data, list):
                 raise ValueError("Ожидается список")
-            write_log(f"Загружен файл: {path} ({len(data)} элементов)")
+            logger.info(f"Загружен файл: {path} ({len(data)} элементов)")
             return [str(x) for x in data], 0
         except (json.JSONDecodeError, ValueError) as e:
-            msg = f"Ошибка формата JSON: {e}"
-            print(f"Ошибка: {msg}", file=sys.stderr)
-            write_log(msg, "ERROR")
+            logger.error(f"Ошибка формата JSON: {e}")
             return None, 3
     data = [line.strip() for line in text.splitlines() if line.strip()]
-    write_log(f"Загружен файл: {path} ({len(data)} элементов)")
+    logger.info(f"Загружен файл: {path} ({len(data)} элементов)")
     return data, 0
 
-def save_data(path: Path, data):
+def save_data(path: Path, data, logger):
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("\n".join(data) + "\n", encoding="utf-8")
-        write_log(f"Результат сохранён: {path}")
+        logger.info(f"Результат сохранён: {path}")
         return 0
     except PermissionError:
-        msg = f"Нет прав на запись в {path}"
-        print(f"Ошибка: {msg}", file=sys.stderr)
-        write_log(msg, "ERROR")
+        logger.error(f"Нет прав на запись: {path}")
         return 2
     except OSError as e:
-        msg = f"Ошибка записи: {e}"
-        print(f"Ошибка: {msg}", file=sys.stderr)
-        write_log(msg, "ERROR")
+        logger.error(f"Ошибка записи: {e}")
         return 2
 
-def build_operations(args):
+def build_operations(args, logger):
     ops = []
     if args.thickness is not None:
         ops.append(create_slicer(args.thickness))
@@ -99,60 +77,56 @@ def build_operations(args):
         ops.append(create_heater(args.temperature))
     return ops
 
-
-def mode_process(data, args):
-    ops = build_operations(args)
+def mode_process(data, args, logger):
+    ops = build_operations(args, logger)
     if not ops:
-        print("Фильтры не заданы — возвращаю исходные данные")
-        write_log("Фильтры не заданы — данные без изменений", "WARNING")
+        logger.warning("Фильтры не заданы - данные без изменений")
         return data
     pipeline = CookingPipeline(ops)
     result = pipeline.process(data)
     for op in ops:
         op_name = getattr(op, "name", getattr(op, "__name__", str(op)))
-        write_log(f"Применён фильтр: {op_name}, элементов после: {len(result)}")
+        logger.debug(f"Применён фильтр: {op_name}, элементов: {len(result)}")
     return result
 
-def mode_analyze(data, args):
+def mode_analyze(data, args, logger):
     recipe = Recipe(data)
-    ops = build_operations(args)
-    for op in ops:
+    for op in build_operations(args, logger):
         recipe(op)
         op_name = getattr(op, "name", getattr(op, "__name__", str(op)))
-        write_log(f"Анализатор: применена операция {op_name}, размер: {len(recipe)}")
-    print(f"Размер: {len(recipe)}")
-    print(f"История: {recipe.history()}")
-    print(str(recipe))
+        logger.debug(f"Анализатор: операция {op_name}, размер: {len(recipe)}")
+    logger.info(f"Размер: {len(recipe)}")
+    logger.info(f"История: {recipe.history()}")
+    logger.info(str(recipe))
     return recipe._ingredients
 
-def mode_stats(data, args):
-    print(f"Количество: {len(data)}")
-    print(f"Уникальные: {len(set(data))}")
+def mode_stats(data, args, logger):
+    logger.info(f"Количество:{len(data)}")
+    logger.info(f"Уникальные: {len(set(data))}")
     if data:
-        print(f"Первый: {data[0]}")
-        print(f"Последний: {data[-1]}")
-    write_log(f"Статистика: элементов={len(data)}, уникальных={len(set(data))}")
+        logger.info(f"Первый: {data[0]}")
+        logger.info(f"Последний: {data[-1]}")
     return data
 
 def main(argv=None):
     args = parse_args(argv)
-    write_log(f"Запуск. Режим: {args.mode}")
-    write_log(f"Аргументы: {args}")
-    data, code = load_data(Path(args.input))
+    logger = setup_logging(Path("data/app.log"), verbose=args.verbose)
+    logger.info("Запуск. Режим: %s", args.mode)
+    logger.debug("Аргументы: %s", args)
+    data, code = load_data(Path(args.input), logger)
     if code != 0:
         return code
     if args.mode == "process":
-        result = mode_process(data, args)
+        result = mode_process(data, args, logger)
     elif args.mode == "analyze":
-        result = mode_analyze(data, args)
+        result = mode_analyze(data, args, logger)
     else:
-        result = mode_stats(data, args)
+        result = mode_stats(data, args, logger)
     if args.mode != "stats":
-        code = save_data(Path(args.output), result)
+        code = save_data(Path(args.output), result, logger)
         if code != 0:
             return code
-    write_log(f"Завершено. Элементов: {len(result)}")
+    logger.info(f"Завершено. Элементов: {len(result)}")
     return 0
-
 if __name__ == "__main__":
     sys.exit(main())
