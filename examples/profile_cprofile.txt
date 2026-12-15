@@ -1,0 +1,26 @@
+         26 function calls in 0.001 seconds
+
+   Ordered by: cumulative time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.001    0.001 /home/kikik/Рабочий стол/recipes-cli-lr11/examples/profile_run.py:14(run)
+        1    0.000    0.000    0.001    0.001 /home/kikik/Рабочий стол/recipes-cli-lr11/src/recipescli/pipeline/cooking_pipeline.py:12(process)
+        1    0.000    0.000    0.000    0.000 /home/kikik/Рабочий стол/recipes-cli-lr11/src/recipescli/factories/operations.py:2(slicer)
+        1    0.000    0.000    0.000    0.000 /home/kikik/Рабочий стол/recipes-cli-lr11/src/recipescli/factories/operations.py:15(heater)
+        1    0.000    0.000    0.000    0.000 /home/kikik/Рабочий стол/recipes-cli-lr11/src/recipescli/factories/operations.py:8(marinator)
+        1    0.000    0.000    0.000    0.000 /home/kikik/Рабочий стол/recipes-cli-lr11/src/recipescli/factories/operations.py:1(create_slicer)
+        3    0.000    0.000    0.000    0.000 /usr/lib/python3.14/logging/__init__.py:1498(debug)
+        3    0.000    0.000    0.000    0.000 /usr/lib/python3.14/logging/__init__.py:1765(isEnabledFor)
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+        6    0.000    0.000    0.000    0.000 {built-in method builtins.getattr}
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.14/logging/__init__.py:1751(getEffectiveLevel)
+        1    0.000    0.000    0.000    0.000 /home/kikik/Рабочий стол/recipes-cli-lr11/src/recipescli/factories/operations.py:7(create_marinator)
+        1    0.000    0.000    0.000    0.000 /home/kikik/Рабочий стол/recipes-cli-lr11/src/recipescli/pipeline/cooking_pipeline.py:9(__init__)
+        1    0.000    0.000    0.000    0.000 /home/kikik/Рабочий стол/recipes-cli-lr11/src/recipescli/factories/operations.py:14(create_heater)
+        1    0.000    0.000    0.000    0.000 {method '__exit__' of '_thread.RLock' objects}
+        1    0.000    0.000    0.000    0.000 {method '__enter__' of '_thread.RLock' objects}
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.14/logging/__init__.py:1354(disable)
+
+
+
+Результат: 1000 элементов
