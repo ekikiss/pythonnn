@@ -31,7 +31,7 @@
 
 ## 4. Структура проекта
 
-recipes-cli/
+pythonnn/
 ├── .gitignore
 ├── LICENSE
 ├── README.md
@@ -46,10 +46,10 @@ recipes-cli/
 ├── src/
 │   └── recipescli/
 │       ├── __init__.py
-│       ├── factories/    (Задание 1 ЛР8: create_slicer, create_marinator, create_heater, create_pipeline)
-│       ├── decorators/   (Задание 2 ЛР8: count_calls, log_calls, retry)
-│       ├── analyzers/    (Задание 3 ЛР8: класс Recipe)
-│       └── pipeline/     (Задание 4 ЛР8: класс CookingPipeline)
+│       ├── factories/(Задание 1 ЛР8: create_slicer, create_marinator, create_heater, create_pipeline)
+│       ├── decorators/(Задание 2 ЛР8: count_calls, log_calls, retry)
+│       ├── analyzers/(Задание 3 ЛР8: класс Recipe)
+│       └── pipeline/(Задание 4 ЛР8: класс CookingPipeline)
 └── tests/
     ├── __init__.py
     ├── test_factories.py
@@ -63,7 +63,7 @@ recipes-cli/
 - Внешних зависимостей нет (только стандартная библиотека)
 
 git clone https://github.com/ekikiss/pythonnn.git
-cd recipes-cli
+cd pythonnn
 
 Проверка импорта пакета из корня проекта:
 
