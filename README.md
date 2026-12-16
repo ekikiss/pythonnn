@@ -6,8 +6,7 @@
 
 Консольная утилита для обработки списка ингредиентов: нарезка, маринование, нагревание, анализ рецепта и статистика. Построена на коде лабораторной работы № 8 (замыкания, декораторы, классы-анализатор и конвейер).
 
-Репозиторий: https://github.com/ekikiss/pythonnn
-
+Репозиторий: https://github.com/ekikiss/recipes-cli
 ## 1. Название и описание
 
 **recipes-cli** - CLI-утилита на `argparse`. Читает список ингредиентов из `.txt` (по одному на строку) или `.json`, пропускает его через конвейер фильтров и сохраняет результат. Ведёт журнал работы в `data/app.log`.
@@ -31,7 +30,7 @@
 
 ## 4. Структура проекта
 
-pythonnn/
+recipes-cli/
 ├── .gitignore
 ├── LICENSE
 ├── README.md
@@ -62,8 +61,8 @@ pythonnn/
 - Python 3.11+
 - Внешних зависимостей нет (только стандартная библиотека)
 
-git clone https://github.com/ekikiss/pythonnn.git
-cd pythonnn
+git clone https://github.com/ekikiss/recipes-cli.git
+cd recipes-cli
 
 Проверка импорта пакета из корня проекта:
 
@@ -72,7 +71,7 @@ PYTHONPATH=src python3 -c "from recipescli.factories import create_slicer; print
 ## 6. Примеры запуска
 
 # Справка
-pythonnn % python3 main.py --help
+recipes-cli % python3 main.py --help
 
 # Режим process: только нарезка
 PYTHONPATH=src python3 main.py -i data/input.txt -m process --thickness 5 -v
