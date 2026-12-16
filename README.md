@@ -6,7 +6,7 @@
 
 Консольная утилита для обработки списка ингредиентов: нарезка, маринование, нагревание, анализ рецепта и статистика. Построена на коде лабораторной работы № 8 (замыкания, декораторы, классы-анализатор и конвейер).
 
-Репозиторий: https://github.com/ekikiss/recipes-cli
+Репозиторий: https://github.com/ekikiss/pythonnn
 
 ## 1. Название и описание
 
@@ -62,7 +62,7 @@ recipes-cli/
 - Python 3.11+
 - Внешних зависимостей нет (только стандартная библиотека)
 
-git clone https://github.com/ekikiss/recipes-cli.git
+git clone https://github.com/ekikiss/pythonnn.git
 cd recipes-cli
 
 Проверка импорта пакета из корня проекта:
@@ -72,7 +72,7 @@ PYTHONPATH=src python3 -c "from recipescli.factories import create_slicer; print
 ## 6. Примеры запуска
 
 # Справка
-PYTHONPATH=src python3 main.py --help
+pythonnn % python3 main.py --help
 
 # Режим process: только нарезка
 PYTHONPATH=src python3 main.py -i data/input.txt -m process --thickness 5 -v
